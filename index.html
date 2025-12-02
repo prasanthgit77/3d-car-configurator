@@ -20,10 +20,12 @@
         color: white;
       }
 
-      #canvas-container {
-        width: 100vw;
-        height: 100vh;
-      }
+     #canvas-container {
+  width: 100vw;
+  /* use modern viewport unit (fixes mobile URL-bar issue) */
+  height: 100vh;
+  height: 100dvh;
+}
 
       /* === Start Button === */
       .start-btn {
@@ -262,64 +264,75 @@
       }
 
       /* === Responsive tweaks === */
-      @media (max-width: 900px) {
-        .car-info {
-          top: 72px;
-          width: 90%;
-          padding: 14px 16px;
-          border-radius: 14px;
-        }
+      /* === Responsive tweaks === */
+@media (max-width: 900px) {
+  .car-info {
+    top: 64px;
+    width: 92%;
+    padding: 12px 14px;
+    border-radius: 14px;
+  }
 
-        .car-info-header {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 4px;
-        }
+  .car-info-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
 
-        .car-info-name {
-          font-size: 1.05rem;
-        }
+  .car-info-name {
+    font-size: 1.05rem;
+  }
 
-        .car-info-tag {
-          font-size: 0.72rem;
-        }
+  .car-info-tag {
+    font-size: 0.72rem;
+  }
 
-        .car-info-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 8px 12px;
-          font-size: 0.74rem;
-        }
+  .car-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    font-size: 0.74rem;
+  }
 
-        .controls {
-          grid-template-columns: 1fr;
-          gap: 8px;
-          bottom: -260px;
-        }
+  /* 🔽 Controls: keep 3 columns so panel is short */
+  .controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+    bottom: -160px;          /* hide a bit lower when closed */
+  }
 
-        .controls.show {
-          bottom: 12px;
-        }
+  .controls.show {
+    bottom: 8px;             /* sit very close to the bottom */
+  }
 
-        .arrow {
-          width: 34px;
-          height: 34px;
-          font-size: 1rem;
-        }
+  .control {
+    font-size: 0.72rem;
+  }
 
-        .arrow-left {
-          left: 10px;
-        }
+  .control label {
+    margin-bottom: 4px;
+  }
 
-        .arrow-right {
-          right: 10px;
-        }
+  .arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
 
-        .start-btn {
-          bottom: 18px;
-          padding: 10px 20px;
-          font-size: 0.9rem;
-        }
-      }
+  .arrow-left {
+    left: 10px;
+  }
+
+  .arrow-right {
+    right: 10px;
+  }
+
+  .start-btn {
+    bottom: 18px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+}
     </style>
   </head>
 
