@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Car Configurator</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at center, #111 0%, #050608 70%);
+        overflow: hidden;
+        color: white;
+      }
+
+      #canvas-container {
+        width: 100vw;
+        height: 100vh;
+      }
+
+      /* === Start Button === */
+      .start-btn {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 14px 28px;
+        font-size: 1rem;
+        background: linear-gradient(135deg, #ff3c3c, #ff0066);
+        border: none;
+        border-radius: 24px;
+        color: white;
+        cursor: pointer;
+        z-index: 20;
+        white-space: nowrap;
+      }
+
+      /* === Sound Toggle === */
+      .sound-toggle {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 25;
+        backdrop-filter: blur(10px);
+        font-size: 1.1rem;
+      }
+
+      .sound-toggle:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      /* === Control Panel === */
+      .controls {
+        position: absolute;
+        bottom: -220px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 900px;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(12px);
+        border-radius: 20px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        transition: bottom 0.6s ease;
+        z-index: 20;
+      }
+
+      .controls.show {
+        bottom: 20px;
+      }
+
+      .control {
+        font-size: 0.8rem;
+      }
+
+      .control label {
+        display: block;
+        margin-bottom: 6px;
+        opacity: 0.75;
+      }
+
+      .control input,
+      .control select {
+        width: 100%;
+        padding: 4px 6px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        font-size: 0.8rem;
+      }
+
+      .control input[type="range"] {
+        padding: 0;
+        background: transparent;
+      }
+
+      /* === Car Switch Arrows === */
+      .arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        cursor: pointer;
+        z-index: 20;
+        backdrop-filter: blur(10px);
+        transition: background 0.2s, transform 0.2s;
+      }
+
+      .arrow:hover {
+        background: rgba(255, 255, 255, 0.12);
+        transform: translateY(-50%) scale(1.05);
+      }
+
+      .arrow-left {
+        left: 20px;
+      }
+
+      .arrow-right {
+        right: 20px;
+      }
+
+      .arrow.hidden {
+        display: none;
+      }
+
+      /* === Car Info HUD === */
+      .car-info {
+        position: absolute;
+        top: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60%;
+        max-width: 640px;
+        padding: 18px 22px;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 0, 0, 0.85),
+          rgba(10, 10, 10, 0.9)
+        );
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8);
+        opacity: 0;
+        transform-origin: center top;
+        transform: translateX(-50%) translateY(-10px);
+        transition: opacity 0.4s ease, transform 0.4s ease;
+        z-index: 15;
+        pointer-events: none;
+      }
+
+      .car-info.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .car-info-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        gap: 12px;
+      }
+
+      .car-info-name {
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .car-info-tag {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        opacity: 0.7;
+      }
+
+      .car-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px 18px;
+        font-size: 0.78rem;
+      }
+
+      .car-info-item-label {
+        opacity: 0.55;
+        margin-bottom: 2px;
+      }
+
+      .car-info-item-value {
+        font-weight: 500;
+      }
+
+      /* === Rotate Overlay (mobile portrait) === */
+      .rotate-overlay {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at center, #111 0%, #000 70%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+        text-align: center;
+        padding: 24px;
+      }
+
+      .rotate-overlay.show {
+        display: flex;
+      }
+
+      .rotate-box {
+        max-width: 320px;
+        background: rgba(0, 0, 0, 0.85);
+        border-radius: 20px;
+        padding: 20px 18px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .rotate-icon {
+        font-size: 2.4rem;
+        margin-bottom: 10px;
+      }
+
+      .rotate-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .rotate-text {
+        font-size: 0.82rem;
+        opacity: 0.75;
+      }
+
+      /* === Responsive tweaks === */
+      @media (max-width: 900px) {
+        .car-info {
+          top: 72px;
+          width: 90%;
+          padding: 14px 16px;
+          border-radius: 14px;
+        }
+
+        .car-info-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+        }
+
+        .car-info-name {
+          font-size: 1.05rem;
+        }
+
+        .car-info-tag {
+          font-size: 0.72rem;
+        }
+
+        .car-info-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px 12px;
+          font-size: 0.74rem;
+        }
+
+        .controls {
+          grid-template-columns: 1fr;
+          gap: 8px;
+          bottom: -260px;
+        }
+
+        .controls.show {
+          bottom: 12px;
+        }
+
+        .arrow {
+          width: 34px;
+          height: 34px;
+          font-size: 1rem;
+        }
+
+        .arrow-left {
+          left: 10px;
+        }
+
+        .arrow-right {
+          right: 10px;
+        }
+
+        .start-btn {
+          bottom: 18px;
+          padding: 10px 20px;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- HUD / Car info -->
+    <div class="car-info" id="carInfo">
+      <div class="car-info-header">
+        <div>
+          <div class="car-info-name" id="carName">Car Name</div>
+          <div class="car-info-tag" id="carTag">Tagline</div>
+        </div>
+      </div>
+      <div class="car-info-grid">
+        <div>
+          <div class="car-info-item-label">Max Speed</div>
+          <div class="car-info-item-value" id="carMaxSpeed">—</div>
+        </div>
+        <div>
+          <div class="car-info-item-label">0–100 km/h</div>
+          <div class="car-info-item-value" id="carAccel">—</div>
+        </div>
+        <div>
+          <div class="car-info-item-label">Drive</div>
+          <div class="car-info-item-value" id="carDrive">—</div>
+        </div>
+        <div>
+          <div class="car-info-item-label">Power</div>
+          <div class="car-info-item-value" id="carPower">—</div>
+        </div>
+        <div>
+          <div class="car-info-item-label">Gearbox</div>
+          <div class="car-info-item-value" id="carGearbox">—</div>
+        </div>
+        <div>
+          <div class="car-info-item-label">Price</div>
+          <div class="car-info-item-value" id="carPrice">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start button -->
+    <button class="start-btn" id="startConfig">Start Configuration</button>
+
+    <!-- Sound toggle -->
+    <button class="sound-toggle" id="soundToggle" data-state="on">🔊</button>
+
+    <!-- Car navigation arrows -->
+    <button class="arrow arrow-left hidden" id="arrowLeft">&#10094;</button>
+    <button class="arrow arrow-right hidden" id="arrowRight">&#10095;</button>
+
+    <!-- Controls -->
+    <div class="controls" id="controls">
+      <div class="control">
+        <label>Body Color</label>
+        <select id="bodyColor">
+          <option value="#ff0000">Red</option>
+          <option value="#000000">Black</option>
+          <option value="#ffffff">White</option>
+          <option value="#00ff00">Green</option>
+          <option value="#0066ff">Blue</option>
+          <option value="#ffcc00">Yellow</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label>Paint Shine</label>
+        <input
+          type="range"
+          id="shine"
+          min="0.05"
+          max="0.6"
+          step="0.05"
+          value="0.25"
+        />
+      </div>
+
+      <div class="control">
+        <label>Glass Color</label>
+        <select id="glassColor">
+          <option value="#88b9ff">Blue Tint</option>
+          <option value="#ffffff">Clear</option>
+          <option value="#a0a0a0">Light Grey</option>
+          <option value="#000000">Dark Black</option>
+          <option value="#00ff00">Green Tint</option>
+          <option value="#ffcc00">Gold Tint</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Rotate-device overlay for mobile portrait -->
+    <div class="rotate-overlay" id="rotateOverlay">
+      <div class="rotate-box">
+        <div class="rotate-icon">📱↪️</div>
+        <div class="rotate-title">Rotate your device</div>
+        <div class="rotate-text">
+          For the best 3D experience, please rotate your phone to
+          <strong>landscape</strong>.
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
